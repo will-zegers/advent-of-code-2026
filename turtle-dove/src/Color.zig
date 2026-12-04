@@ -18,15 +18,13 @@ pub const Color = enum(u8) {
             'g' => .G,
             'b' => .B,
             'v' => .V,
-            else => {
-                unreachable;
-            },
+            else => unreachable,
         };
     }
 
     pub fn stepsTo(self: Color, next: Color) usize {
         if (self.is(next)) {
-            return COUNT;
+            return COUNT; // one full stride through
         }
 
         if (self.comesBefore(next)) {

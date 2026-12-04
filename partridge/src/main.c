@@ -12,20 +12,16 @@ const size_t PART_2_EXPECTED = 333520242;
 const size_t BUFFER_SZ = 8;
 const size_t INPUT_SZ = 1024;
 
-void usage();
 size_t getProductOf3(const size_t[], int(*)(size_t, size_t));
 int gte(const size_t, const size_t);
 int lte(const size_t, const size_t);
 void expect(const size_t, const size_t);
+void usage();
 
 int main(int argc, char* argv[]) {
   if (argc != 2) {
     usage();
   }
-
-  int (*fnptr)(size_t, size_t);
-  fnptr = &gte;
-  int q = fnptr(5, 2);
 
   size_t count[INPUT_SZ];
   char line[BUFFER_SZ];
@@ -55,14 +51,14 @@ size_t getProductOf3(const size_t count[INPUT_SZ], int (*compare)(size_t, size_t
   for (size_t i = 0; i < INPUT_SZ; i++) {
     if (count[i] == 0) continue; // ignore any that don't show up at all
 
-    if (compare(count[i], count[first])) {
+    if (first == 0 || compare(count[i], count[first])) {
       third = second;
       second = first;
       first = i;
-    } else if (compare(count[i], count[second])) {
+    } else if (second == 0 || compare(count[i], count[second])) {
       third = second;
       second = i;
-    } else if (compare(count[i], count[third])) {
+    } else if (third == 0 || compare(count[i], count[third])) {
       third = i;
     }
   }
@@ -71,11 +67,11 @@ size_t getProductOf3(const size_t count[INPUT_SZ], int (*compare)(size_t, size_t
 }
 
 int gte(const size_t a, const size_t b) {
-  return b == 0 || a >= b;
+  return a >= b;
 }
 
 int lte(const size_t a, const size_t b) {
-  return b == 0 || a <= b;
+  return a <= b;
 }
 
 void expect(const size_t expected, const size_t actual) {
@@ -87,5 +83,5 @@ void expect(const size_t expected, const size_t actual) {
 
 void usage() {
   printf("usage: partridge <filename>\n");
-  exit(EXIT_FAILURE);
+  exit(EXIT_SUCCESS);
 }
