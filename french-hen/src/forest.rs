@@ -1,5 +1,3 @@
-use std::process;
-
 pub struct Forest {
     pub data: String,
     pub dim: usize,
@@ -9,6 +7,7 @@ impl Forest {
     pub fn new(mut data: String) -> Self {
         data = data.replace('\n', "");
         let dim = f64::sqrt(data.len() as f64) as usize;
+
         Self {
             data,
             dim,
@@ -16,19 +15,15 @@ impl Forest {
     }
 
     pub fn at(&self, i: usize, j: usize) -> char {
-        if i >= self.dim || j >= self.dim {
-            println!("Index ({i}, {j}) is out of range");
-            process::exit(1);
-        }
+        assert!(i < self.dim && j < self.dim);
 
         self.data.chars().nth(self.dim * i + j).unwrap()
     }
 
     pub fn count_squares(&self) -> usize {
         let mut count = 0;
-        for i in 0..self.dim - 1 {
-            for j in 0..self.dim - 1 {
-                if self.at(i, j) != '#' { continue }
+        for i in 0 .. self.dim - 1 {
+            for j in 0 .. self.dim - 1 {
                 count += self.check_for_squares(i, j);
             }
         }
@@ -38,11 +33,14 @@ impl Forest {
 
     fn check_for_squares(&self, row: usize, column: usize) -> usize {
         let mut count = 0;
-        let k = self.dim - row + column;
+        if self.at(row, column) != '#' { return count; }
+
         for j in column + 1 .. self.dim {
-            if j >= k {break;}
+            let span = j - column;
+            if row + span >= self.dim {continue;}
+
             if self.at(row, j) == '#'{
-                if self.at(row+j-column, column) == '#' && self.at(row+j-column, column+j-column) == '#' {
+                if self.at(row+span, column) == '#' && self.at(row+span, column+span) == '#' {
                     count += 1;
                 }
             }
