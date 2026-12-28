@@ -1,29 +1,27 @@
 pub struct Forest {
-    pub data: String,
-    pub dim: usize,
+    n_rows: usize,
+    n_columns: usize,
+    pub data: Vec<String>,
 }
 
+const TREE: char = '#';
+
 impl Forest {
-    pub fn new(mut data: String) -> Self {
-        data = data.replace('\n', "");
-        let dim = f64::sqrt(data.len() as f64) as usize;
+    pub fn new(contents: String) -> Self {
+        let data: Vec<_> = contents.lines().map(String::from).collect();
+        assert!(Self::column_sizes(&data));
 
         Self {
+            n_rows: data.len(),
+            n_columns: data[0].len(),
             data,
-            dim,
         }
-    }
-
-    pub fn at(&self, i: usize, j: usize) -> char {
-        assert!(i < self.dim && j < self.dim);
-
-        self.data.chars().nth(self.dim * i + j).unwrap()
     }
 
     pub fn count_squares(&self) -> usize {
         let mut count = 0;
-        for i in 0 .. self.dim - 1 {
-            for j in 0 .. self.dim - 1 {
+        for i in 0 .. self.n_rows - 1 {
+            for j in 0 .. self.n_columns - 1 {
                 count += self.check_for_squares(i, j);
             }
         }
@@ -31,22 +29,41 @@ impl Forest {
         count
     }
 
+    fn column_sizes(data: &Vec<String>) -> bool {
+        let n_columns = data[0].len();
+
+        for row in data {
+            if row.len() != n_columns {
+                eprintln!("Error: Unequal row lengths in file");
+                return false;
+            }
+        }
+        true
+    }
+
     fn check_for_squares(&self, row: usize, column: usize) -> usize {
+        if !self.is_tree(row, column) { return 0; }
+
         let mut count = 0;
-        if self.at(row, column) != '#' { return count; }
-
-        for j in column + 1 .. self.dim {
+        for j in column + 1 .. self.n_columns {
             let span = j - column;
-            if row + span >= self.dim {continue;}
+            if row + span >= self.n_rows { return count; }
 
-            if self.at(row, j) == '#'{
-                if self.at(row+span, column) == '#' && self.at(row+span, column+span) == '#' {
-                    count += 1;
-                }
+            if self.is_tree(row, column + span) && self.is_tree(row + span, column) && self.is_tree(row + span, column + span) {
+                count += 1;
             }
         }
 
         count
+    }
+
+    fn is_tree(&self, row: usize, column: usize) -> bool {
+        self.at(row, column) == TREE
+    }
+
+    #[inline]
+    fn at(&self, i: usize, j: usize) -> char {
+        self.data[i].chars().nth(j).unwrap()
     }
 }
 
