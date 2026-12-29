@@ -3,8 +3,6 @@ use std::fs;
 mod forest;
 use forest::Forest;
 
-mod span;
-
 mod square;
 
 fn main() {
@@ -13,7 +11,10 @@ fn main() {
         .expect("Unable to read file");
 
     let forest = Forest::new(contents);
-    let count = forest.count_squares();
 
+    let count = forest.count_squares(false);
     println!("{count}");
+
+    let rotated_count = forest.count_squares(true);
+    println!("{rotated_count}");
 }
