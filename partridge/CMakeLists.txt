@@ -3,8 +3,18 @@ cmake_minimum_required(VERSION 3.10)
 set(PROJECT partridge)
 project(${PROJECT})
 
-add_executable(
-  ${PROJECT} 
+include_directories(${CMAKE_SOURCE_DIR}/include)
 
-  src/main.c
+add_executable(
+  ${PROJECT}
+
+  ${CMAKE_SOURCE_DIR}/src/main.c
+  ${CMAKE_SOURCE_DIR}/src/partridge.c
+)
+
+add_executable(
+  ${PROJECT}_test
+
+  ${CMAKE_SOURCE_DIR}/src/test.c
+  ${CMAKE_SOURCE_DIR}/src/partridge.c
 )

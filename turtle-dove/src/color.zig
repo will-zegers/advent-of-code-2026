@@ -94,29 +94,29 @@ pub fn getMaxStepsString(allocator: Allocator, str: []const u8) ![]const u8 {
 const TestCase = struct {
     input: []const u8,
     maxInput: ?[]const u8 = null,
-    steps: usize,
+    expected: usize,
 };
 
-test "part1" {
+test "countTotalStepsFromString" {
     const testCases = [_]TestCase{
-        .{ .input = "obbvb", .steps = 16 },
-        .{ .input = "roygbv", .steps = 11 },
-        .{ .input = "vbgyor", .steps = 30 },
-        .{ .input = "vvvvvv", .steps = 35 },
+        .{ .input = "obbvb", .expected = 16 },
+        .{ .input = "roygbv", .expected = 11 },
+        .{ .input = "vbgyor", .expected = 30 },
+        .{ .input = "vvvvvv", .expected = 35 },
     };
 
     for (testCases) |case| {
         const steps = countTotalStepsFromString(case.input);
-        try expectEqual(case.steps, steps);
+        try expectEqual(case.expected, steps);
     }
 }
 
-test "part2" {
+test "getMaxStepsString" {
     const testCases = [_]TestCase{
-        .{ .input = "rybryb", .maxInput = "rrbbyy", .steps = 32 },
-        .{ .input = "vrvbvg", .maxInput = "rvvvbg", .steps = 33 },
-        .{ .input = "groovyyoyo", .maxInput = "rvgyyyoooo", .steps = 55 },
-        .{ .input = "roygbvroygbvroygbv", .maxInput = "rrrvvvbbbgggyyyooo", .steps = 103 },
+        .{ .input = "rybryb", .maxInput = "rrbbyy", .expected = 32 },
+        .{ .input = "vrvbvg", .maxInput = "rvvvbg", .expected = 33 },
+        .{ .input = "groovyyoyo", .maxInput = "rvgyyyoooo", .expected = 55 },
+        .{ .input = "roygbvroygbvroygbv", .maxInput = "rrrvvvbbbgggyyyooo", .expected = 103 },
     };
 
     for (testCases) |case| {
@@ -126,6 +126,6 @@ test "part2" {
         try expectEqualStrings(case.maxInput.?, maxInput);
 
         const steps = countTotalStepsFromString(maxInput);
-        try expectEqual(case.steps, steps);
+        try expectEqual(case.expected, steps);
     }
 }
