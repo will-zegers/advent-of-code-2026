@@ -1,10 +1,12 @@
+use crate::square::{Point, Square};
+
+const TREE: char = '#';
+
 pub struct Forest {
     n_rows: usize,
     n_columns: usize,
     pub data: Vec<String>,
 }
-
-const TREE: char = '#';
 
 impl Forest {
     pub fn new(contents: String) -> Self {
@@ -22,7 +24,7 @@ impl Forest {
         let mut count = 0;
         for i in 0 .. self.n_rows - 1 {
             for j in 0 .. self.n_columns - 1 {
-                count += self.check_for_squares(i, j);
+                count += self.check_for_squares(Point::new(i, j));
             }
         }
 
@@ -41,24 +43,28 @@ impl Forest {
         true
     }
 
-    fn check_for_squares(&self, row: usize, column: usize) -> usize {
-        if !self.is_tree(row, column) { return 0; }
+    fn check_for_squares(&self, corner: Point) -> usize {
+        if !self.is_tree(corner) { return 0; }
 
         let mut count = 0;
-        for j in column + 1 .. self.n_columns {
-            let span = j - column;
-            if row + span >= self.n_rows { return count; }
+        'outer: for length in 1 .. self.n_columns - corner.x {
+            let square = Square::new(corner, length);
 
-            if self.is_tree(row, column + span) && self.is_tree(row + span, column) && self.is_tree(row + span, column + span) {
-                count += 1;
+            for c in square.corners {
+                if !self.is_tree(c) {
+                    continue 'outer;
+                }
             }
+            count += 1;
         }
 
         count
     }
 
-    fn is_tree(&self, row: usize, column: usize) -> bool {
-        self.at(row, column) == TREE
+    fn is_tree(&self, corner: Point) -> bool {
+        if corner.x >= self.n_rows || corner.y >= self.n_columns { return false; }
+
+        self.at(corner.y, corner.x) == TREE
     }
 
     #[inline]
