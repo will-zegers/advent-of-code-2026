@@ -3,6 +3,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"strings"
 )
 
 func main() {
@@ -35,69 +36,50 @@ func main() {
 	}
 }
 
-// Finds the shortest pattern of repeating characters to generate 'barcode'
-// and returns the length of the pattern
+// Try larger and larger window sizes to find the minimum repeated pattern size
+// to produce the full barcode
 func findShortest(barcode string) int {
-	var pattern string
 	windowSize := 1
-
-	outer: for range len(barcode) {
-		for pattern = range generatePattern(barcode, windowSize) {
-			if tryPattern(barcode, pattern) {
-				break outer
-			}
+	for {
+		var pattern strings.Builder
+		for range windowSize {
+			pattern.WriteByte('?')
 		}
+
+		if tryWindow(barcode, pattern.String()) {
+			return len(pattern.String())
+		}
+
 		windowSize += 1
 	}
-
-	return len(pattern)
 }
 
-// Uses a sliding window to see if 'barcode' is a string of repeated 'pattern'
-func tryPattern(barcode string, pattern string) bool {
+// Move the 'pattern' across discrete windows of 'barcode', and fill in unknown '?' values
+// If at any point there is a mismatch in letters between 'barcode' and 'window', this
+// window size fails so return false. If, on the other hand, we get to or past the end
+// of barcode without mismatches, this window size works so return true
+func tryWindow(barcode string, pattern string) bool {
 	windowSize := len(pattern)
 	for i := 0; i < len(barcode); i += windowSize {
 		for j := range windowSize {
-			if i + j >= len(barcode) { return true } // all good upto the end of 'barcode', so success
-			if barcode[i + j] != pattern[j] && barcode[i + j] != '?' {
+			if j + i >= len(barcode) {
+				return true // we've run past the end of barcode, so return success
+			}
+
+			if pattern[j] == '?' && barcode[i + j] != '?' {
+				color := barcode[i + j]
+				pattern = replaceAtIndex(pattern, j, color) // fill in the color
+			} else if barcode[i + j] != '?' && (pattern[j] != barcode[i + j]) {
 				return false
 			}
 		}
 	}
-
-	return true // no mismatches, all good
+	return true
 }
 
-// Generator to produce pattern candidate of length 'windowSize'
-func generatePattern(barcode string, windowSize int) <- chan string {
-	pattern := ""
-	ch := make(chan string)
-
-	go func() {
-		generatePatternRec(barcode, windowSize, pattern, ch)
-		close(ch)
-	}()
-
-	return ch
-}
-
-// Recursive function to build a pattern of size 'windowSize'
-func generatePatternRec(barcode string, windowSize int, pattern string, ch chan string) {
-	if barcode[0] == '?' { // for wildcard '?', recursively iterate through all possible choice for this character
-		for _, c := range "roygbv" {
-			if windowSize == 1 {
-				ch <- pattern + string(c)
-			} else {
-				generatePatternRec(barcode[1:], windowSize - 1, pattern + string(c), ch)
-			}
-		}
-	} else { // pin this character to what's in that position in 'barcode'
-		if windowSize == 1 {
-			ch <- pattern + string(barcode[0])
-		} else {
-			generatePatternRec(barcode[1:], windowSize - 1, pattern + string(barcode[0]), ch)
-		}
-	}
+// Replace the character and 'index' with 'color'
+func replaceAtIndex(pattern string, index int, color byte) string {
+	return pattern[:index] + string(color) + pattern[index + 1:]
 }
 
 func usage(name string) {
